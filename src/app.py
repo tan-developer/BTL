@@ -1,6 +1,13 @@
 """Streamlit UI cho hệ thống tìm kiếm tiếng nhạc cụ bộ dây."""
+import sys
 import tempfile
 from pathlib import Path
+
+# Streamlit run app.py từ thư mục src/, cần thêm project root vào sys.path
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
