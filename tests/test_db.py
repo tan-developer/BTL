@@ -6,10 +6,10 @@ from src.features import FEATURE_ORDER, FEATURE_GROUPS, GROUP_WEIGHTS
 
 @pytest.fixture(autouse=True)
 def reset_db():
-    """Truncate trước mỗi test để cô lập."""
+    """Truncate trước mỗi test để cô lập (chỉ trong file này)."""
     db.truncate_data()
     yield
-    db.truncate_data()
+    # Không truncate sau test để không phá data cho tests khác
 
 
 def test_get_instrument_id_for_violin():
