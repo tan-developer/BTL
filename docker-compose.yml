@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: btl_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: btl_audio
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Auto-load schema khi DB khởi tạo lần đầu (volume rỗng)
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d btl_audio"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    container_name: btl_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: btl_audio
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DATA_DIR: /app/data
+      SAMPLE_RATE: 22050
+      TARGET_DURATION_SEC: 3.0
+    ports:
+      - "8501:8501"
+    volumes:
+      # Dataset read-only
+      - ./data:/app/data:ro
+      # Results write-back (confusion matrix, metrics, csv)
+      - ./results:/app/results
+      # Source mount cho dev — sửa code không cần rebuild image
+      - ./src:/app/src:ro
+
+volumes:
+  pgdata:
